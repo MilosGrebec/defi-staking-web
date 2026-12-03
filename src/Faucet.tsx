@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BaseError, erc20Abi, formatUnits, isAddress, parseAbi } from 'viem'
 import type { Address } from 'viem'
 import { usePublicClient, useReadContract, useWriteContract } from 'wagmi'
-import { foundry } from 'wagmi/chains'
+import { stakingChain } from './network'
 
 const configuredFaucet: string | undefined = import.meta.env.VITE_FAUCET_ADDRESS
 const configuredToken: string | undefined = import.meta.env.VITE_STAKE_TOKEN_ADDRESS
@@ -22,7 +22,7 @@ export default function Faucet({ address, chainId }: {
   address: Address
   chainId: number | undefined
 }) {
-  const client = usePublicClient({ chainId: foundry.id })
+  const client = usePublicClient({ chainId: stakingChain.id })
   const { writeContractAsync } = useWriteContract()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,7 +30,7 @@ export default function Faucet({ address, chainId }: {
   const claimed = useReadContract({
     address: faucetAddress,
     abi: faucetAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'hasClaimed',
     args: [address],
   })
@@ -38,13 +38,13 @@ export default function Faucet({ address, chainId }: {
   const balance = useReadContract({
     address: tokenAddress,
     abi: erc20Abi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'balanceOf',
     args: [address],
   })
 
   async function claimTokens() {
-    if (!client || !faucetAddress || chainId !== foundry.id || pending) return
+    if (!client || !faucetAddress || chainId !== stakingChain.id || pending) return
 
     setPending(true)
     setError(null)
@@ -53,7 +53,7 @@ export default function Faucet({ address, chainId }: {
       const hash = await writeContractAsync({
         address: faucetAddress,
         abi: faucetAbi,
-        chainId: foundry.id,
+        chainId: stakingChain.id,
         functionName: 'claim',
       })
 
@@ -96,7 +96,7 @@ export default function Faucet({ address, chainId }: {
       <button
         type="button"
         disabled={
-          !client || chainId !== foundry.id || pending ||
+          !client || chainId !== stakingChain.id || pending ||
           claimed.isError || claimed.data !== false
         }
         onClick={claimTokens}
@@ -105,7 +105,7 @@ export default function Faucet({ address, chainId }: {
       </button>
 
       {claimed.data === true && <p>Test tokens already claimed for this wallet.</p>}
-      {claimed.isError && <p role="alert">Could not read the faucet. Check Anvil and the deploy address.</p>}
+      {claimed.isError && <p role="alert">Could not read the faucet. Check the configured RPC and faucet address.</p>}
       {error && <p role="alert">{error}</p>}
     </section>
   )

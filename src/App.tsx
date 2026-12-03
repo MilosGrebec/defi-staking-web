@@ -1,10 +1,13 @@
 import { formatUnits, isAddress, parseAbi } from 'viem'
 import { useAccount, useConnect, useDisconnect, useReadContract, useSwitchChain } from 'wagmi'
-import { foundry } from 'wagmi/chains'
+import { explorerUrl, isSepolia, stakingChain } from './network'
 import Faucet from './Faucet'
 import StakeForm from './StakeForm'
 import PositionActions from './PositionActions'
 import './dashboard.css'
+
+const stakeLogo = `${import.meta.env.BASE_URL}g-stake.webp`
+const rewardLogo = `${import.meta.env.BASE_URL}g-rewards.webp`
 
 const configuredAddress: string | undefined = import.meta.env.VITE_POOL_ADDRESS
 const poolAddress =
@@ -36,14 +39,14 @@ export default function App() {
   const totalStake = useReadContract({
     address: poolAddress,
     abi: poolAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'totalStaked',
   })
 
   const userStake = useReadContract({
     address: poolAddress,
     abi: poolAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'stakedBalance',
     args: address ? [address] : undefined,
     query: { enabled: Boolean(poolAddress && isConnected && address) },
@@ -52,12 +55,12 @@ export default function App() {
   const campaignEnd = useReadContract({
     address: poolAddress,
     abi: poolAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'periodFinish',
   })
 
   const connected = isConnected && address
-  const wrongNetwork = connected && chainId !== foundry.id
+  const wrongNetwork = connected && chainId !== stakingChain.id
   const finish = campaignEnd.data
   let campaignLabel = '—'
   if (campaignEnd.isError) campaignLabel = 'Unavailable'
@@ -71,11 +74,11 @@ export default function App() {
     <div className="staking-dashboard">
       <header className="dashboard-header">
         <div className="dashboard-brand">
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-          <span>DeFi Staking</span>
+          <img className="brand-mark" src={stakeLogo} alt="" width="36" height="36" />
+          <span>G Stake</span>
         </div>
         <div className="wallet-controls">
-          <span className="network-tag"><i aria-hidden="true" /> Anvil test network</span>
+          <span className="network-tag"><i aria-hidden="true" /> {stakingChain.name}</span>
           {connected ? (
             <>
               <span className="wallet-address" title={address}>
@@ -110,10 +113,15 @@ export default function App() {
 
         <section className="pool-overview" aria-labelledby="overview-heading">
           <div className="pool-art" aria-hidden="true">
-            <i /><i /><i /><span />
+            <span className="eth-face eth-top-left" />
+            <span className="eth-face eth-top-right" />
+            <span className="eth-face eth-center-left" />
+            <span className="eth-face eth-center-right" />
+            <span className="eth-face eth-bottom-left" />
+            <span className="eth-face eth-bottom-right" />
           </div>
           <div className="overview-content">
-            <h1 id="overview-heading">STAKE Pool</h1>
+            <h1 id="overview-heading">G Stake</h1>
             <dl className="overview-metrics">
               <div>
                 <dt>Total staked</dt>
@@ -130,25 +138,46 @@ export default function App() {
                 <dd>{campaignLabel}</dd>
               </div>
             </dl>
+            <ul className="pool-tokens" aria-label="Pool tokens">
+              <li>
+                <img src={stakeLogo} alt="" width="40" height="40" />
+                <span><strong>G Stake</strong><small>STAKE · Staking token</small></span>
+              </li>
+              <li>
+                <img src={rewardLogo} alt="" width="40" height="40" />
+                <span><strong>G Rewards</strong><small>RWD · Reward token</small></span>
+              </li>
+            </ul>
+            {explorerUrl && poolAddress && (
+              <a className="dashboard-link" href={`${explorerUrl}/address/${poolAddress}`} target="_blank" rel="noreferrer">
+                View pool on Etherscan
+              </a>
+            )}
           </div>
         </section>
 
         {!poolAddress ? (
           <p className="dashboard-alert" role="alert">Set a valid VITE_POOL_ADDRESS in .env.local.</p>
         ) : totalStake.isError ? (
-          <p className="dashboard-alert" role="alert">Could not read the pool. Check Anvil and the pool address.</p>
+          <p className="dashboard-alert" role="alert">Could not read the pool. Check the configured RPC and pool address.</p>
         ) : null}
+
+        {isSepolia && (
+          <a className="dashboard-link" href="https://ethereum.org/developers/docs/networks/#sepolia" target="_blank" rel="noreferrer">
+            Get Sepolia ETH for gas
+          </a>
+        )}
 
         {wrongNetwork && (
           <div className="dashboard-alert network-alert">
-            <p>Switch your wallet to Anvil to send transactions.</p>
+            <p>Switch your wallet to {stakingChain.name} to send transactions.</p>
             <button
               className="quiet-button"
               type="button"
               disabled={switching}
-              onClick={() => switchChain({ chainId: foundry.id })}
+              onClick={() => switchChain({ chainId: stakingChain.id })}
             >
-              {switching ? 'Switching…' : 'Switch to Anvil'}
+              {switching ? 'Switching…' : `Switch to ${stakingChain.name}`}
             </button>
           </div>
         )}

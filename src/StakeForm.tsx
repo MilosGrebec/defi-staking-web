@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BaseError, erc20Abi, isAddress, parseAbi, parseUnits } from 'viem'
 import type { Address } from 'viem'
 import { usePublicClient, useReadContract, useWriteContract } from 'wagmi'
-import { foundry } from 'wagmi/chains'
+import { stakingChain } from './network'
 
 const configuredToken: string | undefined = import.meta.env.VITE_STAKE_TOKEN_ADDRESS
 const tokenAddress =
@@ -23,18 +23,18 @@ export default function StakeForm({
   poolAddress,
   onStaked,
 }: StakeFormProps) {
-  const [input, setInput] = useState('40')
+  const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const client = usePublicClient({ chainId: foundry.id })
+  const client = usePublicClient({ chainId: stakingChain.id })
   const { writeContractAsync } = useWriteContract()
 
   const balance = useReadContract({
     address: tokenAddress,
     abi: erc20Abi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'balanceOf',
     args: [address],
   })
@@ -42,7 +42,7 @@ export default function StakeForm({
   const allowance = useReadContract({
     address: tokenAddress,
     abi: erc20Abi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'allowance',
     args: [address, poolAddress],
   })
@@ -52,7 +52,7 @@ export default function StakeForm({
   const needsApproval = allowance.data !== undefined && allowance.data < amount
 
   const canSubmit =
-    chainId === foundry.id &&
+    chainId === stakingChain.id &&
     !pending &&
     !balance.isError &&
     !allowance.isError &&
@@ -72,7 +72,7 @@ export default function StakeForm({
       const hash = needsApproval
         ? await writeContractAsync({
             account: address,
-            chainId: foundry.id,
+            chainId: stakingChain.id,
             address: tokenAddress,
             abi: erc20Abi,
             functionName: 'approve',
@@ -80,7 +80,7 @@ export default function StakeForm({
           })
         : await writeContractAsync({
             account: address,
-            chainId: foundry.id,
+            chainId: stakingChain.id,
             address: poolAddress,
             abi: stakeAbi,
             functionName: 'stake',

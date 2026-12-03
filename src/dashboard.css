@@ -60,8 +60,7 @@ body:has(.staking-dashboard) {
 
 .dashboard-brand,
 .wallet-controls,
-.network-tag,
-.brand-mark {
+.network-tag {
   display: flex;
   align-items: center;
 }
@@ -73,23 +72,47 @@ body:has(.staking-dashboard) {
 }
 
 .brand-mark {
-  height: 1.9rem;
-  width: 1.9rem;
-  justify-content: center;
-  gap: 2px;
-  border-radius: .45rem;
-  background: var(--mint);
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
 }
 
-.brand-mark i {
-  width: 3px;
-  height: 45%;
-  background: var(--ink);
-  transform: skewY(-24deg);
+.pool-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.7rem;
+  margin: .85rem 0 1rem;
+  padding: 0;
+  list-style: none;
 }
 
-.brand-mark i:nth-child(2) { height: 62%; }
-.brand-mark i:nth-child(3) { height: 75%; }
+.pool-tokens li {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.pool-tokens img {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.pool-tokens strong,
+.pool-tokens small {
+  display: block;
+}
+
+.pool-tokens strong {
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.pool-tokens small {
+  color: var(--muted);
+  font-size: .76rem;
+}
 
 .wallet-controls {
   flex-wrap: wrap;
@@ -190,31 +213,48 @@ body:has(.staking-dashboard) {
 .pool-art {
   position: absolute;
   top: 50%;
-  right: -2.5rem;
-  width: 21rem;
-  height: 21rem;
-  color: #85d7b2;
-  opacity: .33;
+  right: clamp(1.5rem, 7vw, 5rem);
+  width: clamp(8rem, 16vw, 12rem);
+  aspect-ratio: 3 / 4;
+  opacity: .7;
   transform: translateY(-50%) rotate(-24deg);
+  filter: drop-shadow(0 0 1.8rem #69d4ac3d);
   pointer-events: none;
 }
 
-.pool-art i,
-.pool-art span {
+.eth-face {
   position: absolute;
-  inset: 9%;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  transform: scaleY(.48);
+  inset: 0;
 }
 
-.pool-art i:nth-child(2) { inset: 18%; }
-.pool-art i:nth-child(3) { inset: 28%; }
-.pool-art span {
-  inset: 42%;
-  background: radial-gradient(circle at 35% 30%, #e2fff1, #3eae81 70%, #225647);
-  box-shadow: 0 0 2rem #5ae1a96b;
-  transform: none;
+.eth-top-left {
+  clip-path: polygon(50% 0, 0 53%, 50% 39%);
+  background: linear-gradient(145deg, #ace9d0, #529784);
+}
+
+.eth-top-right {
+  clip-path: polygon(50% 0, 100% 53%, 50% 39%);
+  background: linear-gradient(155deg, #6ab9a1, #32695e);
+}
+
+.eth-center-left {
+  clip-path: polygon(0 53%, 50% 39%, 50% 68%);
+  background: linear-gradient(30deg, #438576, #70bb9e);
+}
+
+.eth-center-right {
+  clip-path: polygon(50% 39%, 100% 53%, 50% 68%);
+  background: linear-gradient(120deg, #467c6f, #27554d);
+}
+
+.eth-bottom-left {
+  clip-path: polygon(0 58%, 50% 73%, 50% 100%);
+  background: linear-gradient(145deg, #89d1b7, #4e8e7c);
+}
+
+.eth-bottom-right {
+  clip-path: polygon(50% 73%, 100% 58%, 50% 100%);
+  background: linear-gradient(155deg, #599d88, #2a574f);
 }
 
 .dashboard-actions {
@@ -364,8 +404,10 @@ body:has(.staking-dashboard) {
   }
 
   .pool-art {
-    right: -8rem;
-    opacity: .2;
+    top: 48%;
+    right: .5rem;
+    width: 8.5rem;
+    opacity: .32;
   }
 }
 
@@ -375,4 +417,21 @@ body:has(.staking-dashboard) {
   }
 
   .campaign-metric { grid-column: 1 / -1; }
+}
+
+.dashboard-link {
+  width: fit-content;
+  color: var(--mint);
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.dashboard-link:hover {
+  color: var(--text);
+}
+
+.dashboard-link:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
 }

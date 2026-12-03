@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { BaseError, formatUnits, parseAbi, parseUnits,erc20Abi } from 'viem'
 import type { Address } from 'viem'
 import { usePublicClient, useReadContract, useWriteContract } from 'wagmi'
-import { foundry } from 'wagmi/chains'
+import { stakingChain } from './network'
 
 const positionAbi = parseAbi([
   'function earned(address user) view returns (uint256)',
@@ -24,13 +24,13 @@ export default function PositionActions({ address, chainId, poolAddress, staked 
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState('')
   const queryClient = useQueryClient()
-  const client = usePublicClient({ chainId: foundry.id })
+  const client = usePublicClient({ chainId: stakingChain.id })
   const { writeContractAsync } = useWriteContract()
 
   const earned = useReadContract({
     address: poolAddress,
     abi: positionAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'earned',
     args: [address],
     query: { refetchInterval: 4000 },
@@ -38,13 +38,13 @@ export default function PositionActions({ address, chainId, poolAddress, staked 
   const rewardToken = useReadContract({
     address: poolAddress,
     abi: positionAbi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'rewardToken',
     })
   const rewardBalance = useReadContract({
     address: rewardToken.data,
     abi: erc20Abi,
-    chainId: foundry.id,
+    chainId: stakingChain.id,
     functionName: 'balanceOf',
     args: [address],
     query: { enabled: Boolean(rewardToken.data) },
@@ -52,7 +52,7 @@ export default function PositionActions({ address, chainId, poolAddress, staked 
 
   const value = input.trim().replace(',', '.')
   const amount = /^\d+(\.\d{1,18})?$/.test(value) ? parseUnits(value, 18) : 0n
-  const canWrite = Boolean(client) && chainId === foundry.id && !pending
+  const canWrite = Boolean(client) && chainId === stakingChain.id && !pending
   const canWithdraw = staked !== undefined && amount > 0n && amount <= staked
   const canClaim = !earned.isError && (earned.data ?? 0n) > 0n
 
@@ -68,14 +68,14 @@ export default function PositionActions({ address, chainId, poolAddress, staked 
         account: address,
         address: poolAddress,
         abi: positionAbi,
-        chainId: foundry.id,
+        chainId: stakingChain.id,
       } as const
 
       const hash = action === 'withdraw'
         ? await writeContractAsync({ ...options, functionName: 'withdraw', args: [amount] })
         : await writeContractAsync({ ...options, functionName: 'claimReward' })
 
-      setMessage('Waiting for Anvil to confirm…')
+      setMessage(`Waiting for ${stakingChain.name} to confirm…`)
 
       let replaced = false
       const receipt = await client.waitForTransactionReceipt({
